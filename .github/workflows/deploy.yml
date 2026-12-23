@@ -23,6 +23,18 @@ jobs:
           repository: oyesniper/project-print-source
           token: ${{ secrets.PROJECT_PRINT_TOKEN }}
           path: site
+      - name: Decode font files
+        run: |
+          for p in $(find site -name "*.part0"); do
+            base="${p%.part0}"
+            cat "$base".part* > "$base"
+            rm "$base".part*
+          done
+          for f in $(find site -name "*.b64"); do
+            [ -e "$f" ] || continue
+            base64 -d "$f" > "${f%.b64}"
+            rm "$f"
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
